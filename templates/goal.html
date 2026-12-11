@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}目标设置 - KeepDoing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">目标设置</h1>
+    <p class="page-sub">设定合理的体重目标和身高参数，系统将自动计算目标进度与 BMI 指数。</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card panel">
+    <div class="section-title" style="margin-bottom:18px;"><b>◎</b>编辑体重目标</div>
+    <form method="post" action="{{ url_for('goal') }}" class="form-grid">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="startWeight">初始体重 (kg)</label>
+          <input id="startWeight" type="number" step="0.1" min="20" max="300" name="start_weight"
+                 value="{{ '%.1f'|format(summary.settings.start_weight) }}" required />
+          <div class="field-hint">用于计算已完成进度百分比</div>
+        </div>
+        <div class="field">
+          <label for="targetWeight">目标体重 (kg)</label>
+          <input id="targetWeight" type="number" step="0.1" min="20" max="300" name="target_weight"
+                 value="{{ '%.1f'|format(summary.settings.target_weight) }}" required />
+          <div class="field-hint">支持减重或增重目标</div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="heightCm">身高 (cm)</label>
+          <input id="heightCm" type="number" step="0.5" min="100" max="250" name="height_cm"
+                 value="{{ '%.1f'|format(summary.settings.height_cm) }}" required />
+          <div class="field-hint">用于自动计算 BMI 指数</div>
+        </div>
+        <div class="field">
+          <label for="targetDate">期望达成日期（可选）</label>
+          <input id="targetDate" type="date" name="target_date"
+                 value="{{ summary.settings.target_date or '' }}" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="solid-btn">保存目标设置</button>
+        <a class="ghost-btn" href="{{ url_for('index') }}">返回首页</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel">
+    <div class="section-title" style="margin-bottom:16px;"><b>🏆</b>当前目标进度</div>
+    <div class="ring-area" style="margin-bottom:16px;">
+      <div class="ring blue-ring" style="--pct: {{ summary.progress_pct }}%;">
+        <div class="ring-content">
+          <strong>{{ summary.progress_pct }}%</strong>
+          <small>已完成</small>
+        </div>
+      </div>
+      <div class="ring-info">
+        {% if summary.goal_mode == 'gain' %}已增重{% else %}已减重{% endif %}
+        <strong>{{ "%.1f"|format(summary.achieved_diff if summary.achieved_diff > 0 else 0) }} kg</strong>
+        当前：{{ "%.1f"|format(summary.current_weight) }} kg
+      </div>
+    </div>
+    {% set hm = summary.settings.height_cm / 100.0 %}
+    <div class="preview-box">
+      <div class="preview-row">
+        <span>目标 BMI</span>
+        <strong>{{ "%.1f"|format(summary.target_weight / (hm * hm)) }}</strong>
+      </div>
+      <div class="preview-row">
+        <span>健康体重推荐范围</span>
+        <strong>{{ "%.1f"|format(18.5 * hm * hm) }} – {{ "%.1f"|format(24.0 * hm * hm) }} kg</strong>
+      </div>
+      <div class="preview-row">
+        <span>距离目标还差</span>
+        <strong>{{ "%.1f"|format(summary.remaining_abs) }} kg</strong>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

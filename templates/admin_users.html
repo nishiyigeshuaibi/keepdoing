@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}用户管理 - KeepDoing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">用户管理</h1>
+    <p class="page-sub">管理员专属模块：查看平台用户、分配角色权限、启用/禁用账号、重置密码或新增用户。</p>
+  </div>
+  <div class="form-actions" style="margin:0;">
+    <button type="button" class="solid-btn" data-open-create-user>＋ 新增用户</button>
+  </div>
+</div>
+
+<section class="stats">
+  <article class="card stat">
+    <div class="stat-icon blue">👥</div>
+    <div>
+      <div class="stat-label">总用户数</div>
+      <div class="stat-value">{{ overview.total_users }} <small>人</small></div>
+      <div class="stat-foot">含 {{ overview.admin_count }} 名管理员</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon green">✓</div>
+    <div>
+      <div class="stat-label">正常启用</div>
+      <div class="stat-value">{{ overview.active_count }} <small>人</small></div>
+      <div class="stat-foot">可正常登录与记录</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon pink">⊘</div>
+    <div>
+      <div class="stat-label">已禁用账号</div>
+      <div class="stat-value">{{ overview.disabled_count }} <small>人</small></div>
+      <div class="stat-foot">无法登录系统</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon purple">▤</div>
+    <div>
+      <div class="stat-label">平台总记录</div>
+      <div class="stat-value">{{ overview.total_records }} <small>条</small></div>
+      <div class="stat-foot">所有用户累计打卡</div>
+    </div>
+  </article>
+</section>
+
+<section class="card panel">
+  <form method="get" action="{{ url_for('admin_users') }}" class="toolbar">
+    <input class="search-input" type="search" name="q" value="{{ query }}" placeholder="搜索用户名或昵称..." />
+    <select name="role" class="filter-select">
+      <option value="">全部角色</option>
+      <option value="admin" {{ 'selected' if role_filter == 'admin' else '' }}>管理员</option>
+      <option value="user" {{ 'selected' if role_filter == 'user' else '' }}>普通用户</option>
+    </select>
+    <select name="status" class="filter-select">
+      <option value="">全部状态</option>
+      <option value="active" {{ 'selected' if status_filter == 'active' else '' }}>正常启用</option>
+      <option value="disabled" {{ 'selected' if status_filter == 'disabled' else '' }}>已禁用</option>
+    </select>
+    <button type="submit" class="primary-btn">筛选</button>
+    {% if query or role_filter or status_filter %}
+      <a class="ghost-btn" href="{{ url_for('admin_users') }}">重置</a>
+    {% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>用户</th>
+          <th>角色</th>
+          <th>状态</th>
+          <th>体重记录</th>
+          <th>注册时间</th>
+          <th>最近登录</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="user-cell-avatar">{{ u.avatar }}</span>
+                <div>
+                  <strong>{{ u.nickname }}</strong>
+                  {% if u.id == current_user.id %}<span class="badge badge-blue" style="margin-left:4px;">我</span>{% endif %}
+                  <div class="user-cell-sub">@{{ u.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if u.role == 'admin' %}
+                <span class="badge badge-purple">管理员</span>
+              {% else %}
+                <span class="badge badge-gray">普通用户</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge badge-green">正常</span>
+              {% else %}
+                <span class="badge badge-red">已禁用</span>
+              {% endif %}
+            </td>
+            <td>
+              <strong>{{ u.record_count }} 条</strong>
+              {% if u.latest_weight is not none %}
+                <div class="user-cell-sub">最新 {{ "%.1f"|format(u.latest_weight) }} kg</div>
+              {% endif %}
+            </td>
+            <td>{{ u.created_at[:10] if u.created_at else '—' }}</td>
+            <td>{{ u.last_login_at[:16].replace('T', ' ') if u.last_login_at else '从未登录' }}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="ghost-btn btn-sm"
+                        data-admin-edit-user
+                        data-id="{{ u.id }}"
+                        data-username="{{ u.username }}"
+                        data-nickname="{{ u.nickname }}"
+                        data-role="{{ u.role }}"
+                        data-active="{{ u.is_active }}"
+                        data-is-self="{{ '1' if u.id == current_user.id else '0' }}">编辑</button>
+                {% if u.id != current_user.id %}
+                  <button type="button" class="{{ 'ghost-btn' if u.is_active else 'primary-btn' }} btn-sm"
+                          data-admin-toggle-user
+                          data-id="{{ u.id }}"
+                          data-username="{{ u.username }}"
+                          data-next-active="{{ 0 if u.is_active else 1 }}">
+                    {{ '禁用' if u.is_active else '启用' }}
+                  </button>
+                  <button type="button" class="danger-btn btn-sm"
+                          data-admin-delete-user
+                          data-id="{{ u.id }}"
+                          data-username="{{ u.username }}">删除</button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;padding:36px;color:var(--muted);">暂无符合条件的用户</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Create User Modal -->
+<div class="modal-backdrop" id="createUserModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createUserTitle">
+    <div class="modal-head">
+      <h3 id="createUserTitle">新增用户</h3>
+      <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+    </div>
+    <div class="flash flash-error modal-error" style="display:none;margin-bottom:14px;"></div>
+    <form class="form-grid">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="newUsername">用户名 *</label>
+          <input id="newUsername" type="text" name="username" placeholder="3-24位字母/数字/下划线" required />
+        </div>
+        <div class="field">
+          <label for="newNickname">昵称</label>
+          <input id="newNickname" type="text" name="nickname" placeholder="可选，默认同用户名" maxlength="30" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="newPassword">初始密码 *</label>
+          <input id="newPassword" type="password" name="password" placeholder="至少 6 位" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="newRole">角色</label>
+          <select id="newRole" name="role">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions" style="justify-content:flex-end;">
+        <button type="button" class="ghost-btn" data-close-modal>取消</button>
+        <button type="submit" class="solid-btn">创建用户</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-backdrop" id="editUserModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editUserTitle">
+    <div class="modal-head">
+      <h3 id="editUserTitle">编辑用户</h3>
+      <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+    </div>
+    <div class="flash flash-error modal-error" style="display:none;margin-bottom:14px;"></div>
+    <form class="form-grid">
+      <input type="hidden" name="user_id" />
+      <div class="field">
+        <label>用户名</label>
+        <input type="text" name="username_display" disabled />
+      </div>
+      <div class="field">
+        <label for="editUserNickname">昵称</label>
+        <input id="editUserNickname" type="text" name="nickname" maxlength="30" required />
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="editUserRole">角色</label>
+          <select id="editUserRole" name="role">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editUserStatus">账号状态</label>
+          <select id="editUserStatus" name="is_active">
+            <option value="1">正常启用</option>
+            <option value="0">已禁用</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="editUserPassword">重置密码（留空则不修改）</label>
+        <input id="editUserPassword" type="password" name="new_password" placeholder="输入新密码（至少 6 位）" minlength="6" />
+      </div>
+      <div class="form-actions" style="justify-content:flex-end;">
+        <button type="button" class="ghost-btn" data-close-modal>取消</button>
+        <button type="submit" class="solid-btn">保存更改</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

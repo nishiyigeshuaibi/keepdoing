@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f7ff" />
+  <title>注册 - KeepDoing 体重管理</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v=3) }}" />
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico', v=3) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <div class="auth-card auth-card-wide card">
+      <div class="auth-brand">
+        <div class="brand-mark">⚖</div>
+        <div class="brand-name">创建 KeepDoing 账号</div>
+        <div class="brand-sub">开始你的专属体重管理计划</div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" onclick="this.parentElement.remove()">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="regUsername">用户名 *</label>
+            <input id="regUsername" type="text" name="username" value="{{ form_data.get('username', '') }}"
+                   placeholder="3-24位字母、数字或下划线" required autofocus />
+          </div>
+          <div class="field">
+            <label for="regNickname">昵称</label>
+            <input id="regNickname" type="text" name="nickname" value="{{ form_data.get('nickname', '') }}"
+                   placeholder="例如：小明" maxlength="30" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="regPassword">密码 *</label>
+            <input id="regPassword" type="password" name="password" placeholder="至少 6 位" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="regConfirm">确认密码 *</label>
+            <input id="regConfirm" type="password" name="confirm_password" placeholder="再次输入密码" minlength="6" required />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label for="regHeight">身高 (cm)</label>
+            <input id="regHeight" type="number" step="0.5" min="100" max="250" name="height_cm"
+                   value="{{ form_data.get('height_cm', '170') }}" required />
+          </div>
+          <div class="field">
+            <label for="regStart">初始体重 (kg)</label>
+            <input id="regStart" type="number" step="0.1" min="20" max="300" name="start_weight"
+                   value="{{ form_data.get('start_weight', '70') }}" required />
+          </div>
+          <div class="field">
+            <label for="regTarget">目标体重 (kg)</label>
+            <input id="regTarget" type="number" step="0.1" min="20" max="300" name="target_weight"
+                   value="{{ form_data.get('target_weight', '65') }}" required />
+          </div>
+        </div>
+
+        <button type="submit" class="solid-btn auth-submit">立即注册并进入</button>
+      </form>
+
+      <div class="auth-footer">
+        已有账号？ <a href="{{ url_for('login') }}">返回登录 →</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

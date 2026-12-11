@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f7ff" />
+  <title>登录 - KeepDoing 体重管理</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v=3) }}" />
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico', v=3) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <div class="auth-card card">
+      <div class="auth-brand">
+        <div class="brand-mark">⚖</div>
+        <div class="brand-name">KeepDoing</div>
+        <div class="brand-sub">记录体重，遇见更好的自己</div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" onclick="this.parentElement.remove()">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" class="form-grid">
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" type="text" name="username" value="{{ username }}" placeholder="请输入用户名" required autofocus />
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" type="password" name="password" placeholder="请输入密码" required />
+        </div>
+        <button type="submit" class="solid-btn auth-submit">登录</button>
+      </form>
+
+      <div class="auth-footer">
+        还没有账号？ <a href="{{ url_for('register') }}">立即注册 →</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

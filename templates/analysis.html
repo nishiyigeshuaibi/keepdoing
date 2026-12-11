@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}数据分析 - KeepDoing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">数据分析</h1>
+    <p class="page-sub">查看长期体重趋势、极值波动与 BMI 健康评估。</p>
+  </div>
+</div>
+
+<section class="stats">
+  <article class="card stat">
+    <div class="stat-icon blue">↓</div>
+    <div>
+      <div class="stat-label">最低体重</div>
+      <div class="stat-value">
+        {% if summary.stats_extra.min_weight is not none %}
+          {{ "%.1f"|format(summary.stats_extra.min_weight) }} <small>kg</small>
+        {% else %}--{% endif %}
+      </div>
+      <div class="stat-foot">历史最佳表现</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon pink">↑</div>
+    <div>
+      <div class="stat-label">最高体重</div>
+      <div class="stat-value">
+        {% if summary.stats_extra.max_weight is not none %}
+          {{ "%.1f"|format(summary.stats_extra.max_weight) }} <small>kg</small>
+        {% else %}--{% endif %}
+      </div>
+      <div class="stat-foot">历史峰值记录</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon purple">≈</div>
+    <div>
+      <div class="stat-label">平均体重</div>
+      <div class="stat-value">
+        {% if summary.stats_extra.avg_weight is not none %}
+          {{ "%.1f"|format(summary.stats_extra.avg_weight) }} <small>kg</small>
+        {% else %}--{% endif %}
+      </div>
+      <div class="stat-foot">共 {{ summary.stats_extra.count }} 条记录</div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon green">Δ</div>
+    <div>
+      <div class="stat-label">累计变化</div>
+      <div class="stat-value">
+        {{ "%+.1f"|format(summary.stats_extra.total_change) }} <small>kg</small>
+      </div>
+      <div class="stat-foot">相对首条记录</div>
+    </div>
+  </article>
+</section>
+
+<section class="card chart-card" data-trend-widget data-show-target="true">
+  <div class="section-head">
+    <div class="section-title"><b>▥</b>体重变化趋势（含目标参考线）</div>
+    <div class="tabs" role="group" aria-label="趋势时间范围">
+      <button type="button" data-range="week">近1周</button>
+      <button type="button" class="active" data-range="month">近1月</button>
+      <button type="button" data-range="quarter">近3月</button>
+      <button type="button" data-range="year">近1年</button>
+    </div>
+  </div>
+  <div class="chart-wrap"></div>
+  <script type="application/json">{{ initial_trend | tojson }}</script>
+</section>
+
+<div class="two-col">
+  <section class="card panel">
+    <div class="section-title" style="margin-bottom:14px;"><b>◕</b>BMI 健康区间参考</div>
+    <div class="preview-box" style="margin-bottom:14px;">
+      <div class="preview-row">
+        <span>当前 BMI</span>
+        <strong style="color: {{ summary.bmi_info.color }}">{{ "%.1f"|format(summary.bmi) }}（{{ summary.bmi_info.label }}）</strong>
+      </div>
+      <div class="preview-row">
+        <span>身高 / 当前体重</span>
+        <strong>{{ "%.0f"|format(summary.settings.height_cm) }} cm / {{ "%.1f"|format(summary.current_weight) }} kg</strong>
+      </div>
+      {% set hm = summary.settings.height_cm / 100.0 %}
+      <div class="preview-row">
+        <span>建议健康体重范围（BMI 18.5–24.0）</span>
+        <strong>{{ "%.1f"|format(18.5 * hm * hm) }} – {{ "%.1f"|format(24.0 * hm * hm) }} kg</strong>
+      </div>
+    </div>
+    <div class="bmi-scale">
+      <div class="bmi-seg" style="background:#70b5ff" title="偏瘦 <18.5"></div>
+      <div class="bmi-seg" style="background:#20b879" title="正常 18.5-24.0"></div>
+      <div class="bmi-seg" style="background:#f59e0b" title="超重 24.0-28.0"></div>
+      <div class="bmi-seg" style="background:#ef6287" title="肥胖 ≥28.0"></div>
+    </div>
+    <div class="bmi-labels">
+      <span>偏瘦 &lt;18.5</span>
+      <span>正常 18.5–24.0</span>
+      <span>超重 24.0–28.0</span>
+      <span>肥胖 ≥28.0</span>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="section-title" style="margin-bottom:14px;"><b>◎</b>目标达成概览</div>
+    <div class="preview-box">
+      <div class="preview-row">
+        <span>初始体重</span>
+        <strong>{{ "%.1f"|format(summary.start_weight) }} kg</strong>
+      </div>
+      <div class="preview-row">
+        <span>目标体重</span>
+        <strong>{{ "%.1f"|format(summary.target_weight) }} kg</strong>
+      </div>
+      <div class="preview-row">
+        <span>当前完成进度</span>
+        <strong style="color:var(--blue)">{{ summary.progress_pct }}%</strong>
+      </div>
+      <div class="preview-row">
+        <span>距离目标还差</span>
+        <strong>{{ "%.1f"|format(summary.remaining_abs) }} kg</strong>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:16px;">
+      <a class="primary-btn" href="{{ url_for('goal') }}">调整目标设置</a>
+      <a class="ghost-btn" href="{{ url_for('api_export_csv') }}">导出完整数据</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

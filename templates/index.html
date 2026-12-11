@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}KeepDoing - 体重管理{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>坚持记录，让改变看得见 💪</h1>
+    <p>{{ summary.settings.slogan }}</p>
+  </div>
+  <div class="hero-scale" aria-hidden="true">⚖️</div>
+</section>
+
+<section class="stats">
+  <article class="card stat">
+    <div class="stat-icon blue">⚖</div>
+    <div>
+      <div class="stat-label">当前体重</div>
+      <div class="stat-value">{{ "%.1f"|format(summary.current_weight) }} <small>kg</small></div>
+      <div class="stat-foot">
+        {% if summary.last_delta is none %}
+          暂无对比数据
+        {% elif summary.last_delta < 0 %}
+          <span class="positive">↓ {{ "%.1f"|format(summary.last_delta|abs) }} kg</span> 较上次
+        {% elif summary.last_delta > 0 %}
+          <span class="negative">↑ {{ "%.1f"|format(summary.last_delta) }} kg</span> 较上次
+        {% else %}
+          <span>持平 0.0 kg</span> 较上次
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon purple">◎</div>
+    <div>
+      <div class="stat-label">距离目标</div>
+      <div class="stat-value">{{ "%.1f"|format(summary.remaining_abs) }} <small>kg</small></div>
+      <div class="progress"><i style="width: {{ summary.progress_pct }}%"></i></div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon green">▦</div>
+    <div>
+      <div class="stat-label">连续记录</div>
+      <div class="stat-value">{{ summary.streak }} <small>天</small></div>
+      <div class="stat-foot">
+        {% if summary.streak >= 7 %}继续加油！ 🔥{% elif summary.streak > 0 %}良好开端，保持节奏！{% else %}今天开始打卡吧！{% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="card stat">
+    <div class="stat-icon pink">🏆</div>
+    <div>
+      <div class="stat-label">目标体重</div>
+      <div class="stat-value">{{ "%.1f"|format(summary.target_weight) }} <small>kg</small></div>
+      <div class="stat-foot">一步一步接近目标</div>
+    </div>
+  </article>
+</section>
+
+<section class="card chart-card" data-trend-widget data-show-target="false">
+  <div class="section-head">
+    <div class="section-title"><b>▥</b>体重趋势</div>
+    <div class="tabs" role="group" aria-label="趋势时间范围">
+      <button type="button" class="active" data-range="week">近1周</button>
+      <button type="button" data-range="month">近1月</button>
+      <button type="button" data-range="quarter">近3月</button>
+      <button type="button" data-range="year">近1年</button>
+    </div>
+  </div>
+  <div class="chart-wrap"></div>
+  <script type="application/json">{{ initial_trend | tojson }}</script>
+</section>
+
+<section class="lower">
+  <article class="card lower-card">
+    <div class="section-title"><b>◕</b>BMI 指数</div>
+    <div class="ring-area">
+      <div class="ring" style="--pct: {{ summary.bmi_info.ring_pct }}%; --ring-color: {{ summary.bmi_info.color }}; --ring-track: {{ summary.bmi_info.bg }};">
+        <div class="ring-content">
+          <strong>{{ "%.1f"|format(summary.bmi) }}</strong>
+          <small>{{ summary.bmi_info.label }}</small>
+        </div>
+      </div>
+      <div class="ring-info">正常范围<strong>18.5–24.0</strong>身高：{{ "%.0f"|format(summary.settings.height_cm) }} cm</div>
+    </div>
+    <div class="success-note" style="--note-bg: {{ summary.bmi_info.bg }}; --note-color: {{ summary.bmi_info.color }};">
+      {{ summary.bmi_info.note }}
+    </div>
+  </article>
+
+  <article class="card lower-card">
+    <div class="section-title"><b>◎</b>目标进度</div>
+    <div class="ring-area">
+      <div class="ring blue-ring" style="--pct: {{ summary.progress_pct }}%;">
+        <div class="ring-content">
+          <strong>{{ summary.progress_pct }}%</strong>
+          <small>已完成</small>
+        </div>
+      </div>
+      <div class="ring-info">
+        {% if summary.goal_mode == 'gain' %}已增重{% else %}已减重{% endif %}
+        <strong>{{ "%.1f"|format(summary.achieved_diff if summary.achieved_diff > 0 else 0) }} kg</strong>
+        目标：{{ "%.1f"|format(summary.target_weight) }} kg
+      </div>
+    </div>
+    <div class="goal-actions">
+      <a class="primary-btn" href="{{ url_for('goal') }}">调整目标</a>
+    </div>
+  </article>
+
+  <article class="card lower-card">
+    <div class="section-head">
+      <div class="section-title"><b>▤</b>最近记录</div>
+      <a class="view-all" href="{{ url_for('history') }}">查看全部 →</a>
+    </div>
+    <div class="records">
+      {% if summary.recent_records %}
+        {% for rec in summary.recent_records %}
+          <div class="record">
+            <span>{{ rec.display_date }}</span>
+            <strong>{{ "%.1f"|format(rec.weight) }} kg</strong>
+            {% if rec.delta is none %}
+              <span class="change flat">首次记录</span>
+            {% elif rec.delta < 0 %}
+              <span class="change">↓ {{ "%.1f"|format(rec.delta|abs) }} kg</span>
+            {% elif rec.delta > 0 %}
+              <span class="change up">↑ {{ "%.1f"|format(rec.delta) }} kg</span>
+            {% else %}
+              <span class="change flat">— 0.0 kg</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="chart-empty" style="padding:28px 0;">暂无记录，点击右上角「＋ 记一笔」添加</div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}

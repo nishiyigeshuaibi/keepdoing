@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f7ff" />
+  <title>{% block title %}KeepDoing - 体重管理{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v=3) }}" />
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico', v=3) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <div class="brand-mark">⚖</div>
+        <div>
+          <div class="brand-name">KeepDoing</div>
+          <div class="brand-sub">记录体重，遇见更好的自己</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a class="{{ 'active' if active_page == 'home' else '' }}" href="{{ url_for('index') }}"><span class="nav-icon">⌂</span>首页</a>
+        <a class="{{ 'active' if active_page == 'record' else '' }}" href="{{ url_for('record') }}"><span class="nav-icon">＋</span>记录体重</a>
+        <a class="{{ 'active' if active_page == 'history' else '' }}" href="{{ url_for('history') }}"><span class="nav-icon">◷</span>历史记录</a>
+        <a class="{{ 'active' if active_page == 'analysis' else '' }}" href="{{ url_for('analysis') }}"><span class="nav-icon">▥</span>数据分析</a>
+        <a class="{{ 'active' if active_page == 'goal' else '' }}" href="{{ url_for('goal') }}"><span class="nav-icon">◎</span>目标设置</a>
+        <a class="{{ 'active' if active_page == 'settings' else '' }}" href="{{ url_for('settings') }}"><span class="nav-icon">⚙</span>设置</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a class="{{ 'active' if active_page == 'admin_users' else '' }}" href="{{ url_for('admin_users') }}"><span class="nav-icon">👥</span>用户管理</a>
+        {% endif %}
+      </nav>
+      <div class="side-note">坚持就是<br/>最好的自己！<span>🏃</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="topbar-quick-btn" data-open-quick-record>＋ 记一笔</button>
+        <a class="user-chip" href="{{ url_for('settings') }}" aria-label="{{ current_user.nickname }}">
+          <div class="avatar">{{ current_user.avatar }}</div>
+          <span class="user-tooltip">
+            {{ current_user.nickname }}
+            {% if current_user.role == 'admin' %}<span class="badge badge-purple" style="font-size:11px;margin-left:4px;">管理员</span>{% endif %}
+          </span>
+        </a>
+        <a class="logout-btn" href="{{ url_for('logout') }}" title="退出登录">退出</a>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" onclick="this.parentElement.remove()">✕</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Quick Record Modal -->
+  <div class="modal-backdrop" id="quickRecordModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
+      <div class="modal-head">
+        <h3 id="quickModalTitle">快速记录体重</h3>
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">✕</button>
+      </div>
+      <div class="flash flash-error modal-error" style="display:none;margin-bottom:14px;"></div>
+      <form class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="quickDate">日期</label>
+            <input id="quickDate" type="date" name="record_date" value="{{ today_iso }}" required />
+          </div>
+          <div class="field">
+            <label for="quickWeight">体重 (kg)</label>
+            <input id="quickWeight" type="number" step="0.1" min="20" max="300" name="weight" placeholder="例如 68.5" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="quickBodyFat">体脂率 %（可选）</label>
+          <input id="quickBodyFat" type="number" step="0.1" min="3" max="70" name="body_fat" placeholder="例如 18.5" />
+        </div>
+        <div class="field">
+          <label for="quickNote">备注（可选）</label>
+          <input id="quickNote" type="text" name="note" maxlength="100" placeholder="例如：晨起空腹测量" />
+        </div>
+        <div class="form-actions" style="justify-content:flex-end;">
+          <button type="button" class="ghost-btn" data-close-modal>取消</button>
+          <button type="submit" class="solid-btn">保存记录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

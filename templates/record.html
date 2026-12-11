@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}记录体重 - KeepDoing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">记录体重</h1>
+    <p class="page-sub">建议每天清晨空腹在相同条件下测量，数据更准确。同一天重复提交将自动更新当天记录。</p>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card panel">
+    <div class="section-title" style="margin-bottom:18px;"><b>＋</b>新增 / 更新体重记录</div>
+    <form method="post" action="{{ url_for('record') }}" class="form-grid">
+      <div class="form-row-2">
+        <div class="field">
+          <label for="recDate">记录日期</label>
+          <input id="recDate" type="date" name="record_date" value="{{ today_iso }}" required />
+        </div>
+        <div class="field">
+          <label for="recordWeightInput">体重 (kg)</label>
+          <input id="recordWeightInput" type="number" step="0.1" min="20" max="300" name="weight"
+                 value="{{ '%.1f'|format(summary.current_weight) }}" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="recBodyFat">体脂率 %（可选）</label>
+        <input id="recBodyFat" type="number" step="0.1" min="3" max="70" name="body_fat" placeholder="例如：18.5" />
+      </div>
+
+      <div class="field">
+        <label for="recNote">备注（可选）</label>
+        <textarea id="recNote" name="note" rows="3" maxlength="200" placeholder="记录今天的状态、饮食或运动情况，例如：晨起空腹，昨晚跑步5公里"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="solid-btn">保存体重记录</button>
+        <a class="ghost-btn" href="{{ url_for('index') }}">返回首页</a>
+      </div>
+    </form>
+  </section>
+
+  <div class="form-grid">
+    <section class="card panel" id="recordLivePreview"
+             data-height="{{ summary.settings.height_cm }}"
+             data-prev-weight="{{ summary.current_weight }}"
+             data-target-weight="{{ summary.target_weight }}">
+      <div class="section-title" style="margin-bottom:14px;"><b>◕</b>实时换算预览</div>
+      <div class="preview-box">
+        <div class="preview-row">
+          <span>预计 BMI（身高 {{ "%.0f"|format(summary.settings.height_cm) }} cm）</span>
+          <strong id="previewBmi">{{ "%.1f"|format(summary.bmi) }}</strong>
+        </div>
+        <div class="preview-row">
+          <span>较当前体重变化</span>
+          <strong id="previewDelta">0.0 kg</strong>
+        </div>
+        <div class="preview-row">
+          <span>距离目标（{{ "%.1f"|format(summary.target_weight) }} kg）</span>
+          <strong id="previewRemain">{{ "%.1f"|format(summary.remaining_abs) }} kg</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="section-head">
+        <div class="section-title"><b>▤</b>最近 5 条</div>
+        <a class="view-all" href="{{ url_for('history') }}">全部记录 →</a>
+      </div>
+      <div class="records">
+        {% for rec in summary.recent_records %}
+          <div class="record">
+            <span>{{ rec.display_date }}</span>
+            <strong>{{ "%.1f"|format(rec.weight) }} kg</strong>
+            {% if rec.delta is none %}
+              <span class="change flat">首次记录</span>
+            {% elif rec.delta < 0 %}
+              <span class="change">↓ {{ "%.1f"|format(rec.delta|abs) }} kg</span>
+            {% elif rec.delta > 0 %}
+              <span class="change up">↑ {{ "%.1f"|format(rec.delta) }} kg</span>
+            {% else %}
+              <span class="change flat">— 0.0 kg</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="chart-empty" style="padding:18px 0;">暂无历史记录</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

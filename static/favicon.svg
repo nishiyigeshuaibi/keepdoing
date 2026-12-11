@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5ea2ff"/>
+      <stop offset="55%" stop-color="#2f70f5"/>
+      <stop offset="100%" stop-color="#1b4fd8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#20b879"/>
+    </linearGradient>
+  </defs>
+  <!-- Bold rounded square -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <!-- Bold geometric K -->
+  <path d="M18 14 H27 V29 L40 14 H50 L36.5 30.5 L51 50 H40.5 L29.5 34.5 L27 37.5 V50 H18 Z" fill="#ffffff"/>
+  <!-- Energetic mint accent dot -->
+  <circle cx="50" cy="14" r="4.5" fill="url(#accent)"/>
+</svg>
